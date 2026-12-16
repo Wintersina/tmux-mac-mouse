@@ -1,0 +1,45 @@
+# tmux-mac-mouse
+
+Mouse-first tmux for macOS Terminal.app. Keep `mouse on` (click to switch panes, scroll, drag borders) **and** get the things you expect from a normal Mac terminal:
+
+- **Copy and paste with Cmd+V.** Drag over text and let go: it's on the Mac clipboard. Double-click copies a word, triple-click a line.
+- **Title bar on every pane.** It shows `0 ▸ program`; the active pane's bar is bright blue, the others grey.
+- **Click ✕ to close a pane.** You're asked y/n first.
+- **Click the label to rename a pane.** Submit an empty name to go back to the program name. Programs can't overwrite the name.
+- **Right-click a title bar for a menu:** split right, split below (both in the same folder), rename, zoom, swap, close.
+- **Drag any border or title bar to resize.**
+
+## Install
+
+```sh
+git clone https://github.com/Wintersina/tmux-mac-mouse.git
+cd tmux-mac-mouse
+./install.sh
+```
+
+`install.sh` symlinks `~/.tmux.conf` and two helper scripts in `~/.tmux/` to this repo. It backs up any existing files first, and reloads tmux if you run it inside tmux. To uninstall, delete the symlinks and restore the `.bak-*` files.
+
+## Requirements
+
+- macOS (copy uses `pbcopy`)
+- tmux with clickable `range=control|N` styles. Developed and tested on tmux **3.8a**.
+
+## Tips
+
+- **Hold Fn while dragging** to make Terminal.app do the selecting instead of tmux. This is handy for selecting across panes.
+- **Cmd+R** in Terminal.app turns mouse reporting off and on.
+- A terminal can't use a different font size for one line, so the title bars rely on bold, colour and padding instead. Press **Cmd +** to zoom everything.
+
+## How it works (and the gotchas it works around)
+
+- **Terminal.app has no OSC 52 support,** so the config sets `copy-command 'pbcopy'` and turns `set-clipboard` off.
+- **Cmd+C/Cmd+V never reach tmux.** With the mouse on, tmux owns drag-selection, so the copy happens when you let go of the mouse.
+- **The `-no-cancel` copy commands copy nothing** (`copy-pipe-no-cancel`, `copy-selection-no-cancel`) in tmux 3.8a, so every binding uses `copy-pipe-and-cancel`.
+- **Mouse copies must leave copy mode.** A pane still in copy mode swallows pasted text as copy-mode keys.
+- **Border clicks have no position:** `mouse_x`/`mouse_y` are empty for `MouseDown1Border`. The ✕ and the label are clickable `range=control|N` areas in `pane-border-format` instead. They work in pane borders, and `#{pane_id}` expands to the clicked pane.
+- **`confirm-before -t` and `command-prompt -t` take a client** (`#{client_name}`), not a pane.
+- **Pane IDs look like `%1`,** which clashes with `command-prompt`'s `%1`/`%%` placeholders for the typed text. The rename script stores the target pane in a global option instead of putting it in the prompt template.
+
+## License
+
+MIT
