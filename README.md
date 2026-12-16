@@ -37,7 +37,7 @@ macOS asks once for Accessibility permission (System Settings > Privacy & Securi
 
 It handles `ls`/`ll`/`la`, `pwd`, `cat`/`head`/`tail`/`wc`, `du`/`df`/`tree`/`stat`/`file`, `grep`/`rg`, `find` (no `-exec`/`-delete`), `which`, `date`/`whoami`/`uname`/`ps`, and read-only `git` (`status`, `log`, `diff`, `show`, `branch`, …). Pipes between those work.
 
-Everything else goes to Claude as normal: sentences (`ls the files and explain them`), unknown commands, writes, and `;`, `&&`, `>`, `$(…)`. An argument must be a flag or a real path, so English words don't trigger it. **Start a prompt with a space** to always send it to Claude.
+Everything else goes to Claude as normal: sentences (`ls the files and explain them`), unknown commands, writes, and `;`, `&&`, `>`, `$(…)`. An argument must be a flag, a number, or a path that really exists (globs must match), and prompts ending in `?` are treated as questions, so English words don't trigger it. **Start a prompt with a space** to always send it to Claude.
 
 Install:
 

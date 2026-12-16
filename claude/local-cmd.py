@@ -10,7 +10,7 @@ Anything that doesn't look exactly like such a command (an English sentence,
 an unknown command, redirection, `;`, `&&`, `$(...)`) passes through to Claude
 untouched. Start a prompt with a space to always send it to Claude.
 """
-import json, os, re, shlex, shutil, subprocess, sys
+import glob, json, os, re, shlex, shutil, subprocess, sys
 
 ALIASES = {"ll": ["ls", "-lh"], "la": ["ls", "-lah"], "l": ["ls", "-CF"]}
 
@@ -34,9 +34,13 @@ def is_flag(a):
 
 
 def is_pathish(a, cwd):
-    if any(c in a for c in "/*?~.") or a.isdigit():
+    """A number, or something that really exists (globs must match a file)."""
+    if a.isdigit():
         return True
-    return os.path.exists(os.path.join(cwd, a))
+    path = os.path.join(cwd, os.path.expanduser(a))
+    if any(c in a for c in "*?["):
+        return bool(glob.glob(path))
+    return os.path.exists(path)
 
 
 def segment_ok(argv, cwd):
@@ -74,6 +78,8 @@ def main():
     cwd = data.get("cwd") or os.getcwd()
     if not prompt or prompt[0].isspace() or FORBIDDEN.search(prompt.strip()):
         return
+    if prompt.rstrip().endswith("?"):  # a question, not a command
+        return
     line = prompt.strip()
     try:
         segments = [shlex.split(s) for s in line.split("|")]
@@ -103,8 +109,11 @@ def main():
     lines = out.splitlines()
     if len(lines) > MAX_LINES:
         out = "\n".join(lines[:MAX_LINES]) + f"\n… {len(lines) - MAX_LINES} more lines"
+    # Just the output. suppressOriginalPrompt drops the "Original prompt:" trailer.
     print(json.dumps({"decision": "block",
-                      "reason": f"ran locally, not sent to Claude:\n$ {line}\n{out or '(no output)'}"}))
+                      "reason": out or "(no output)",
+                      "hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                             "suppressOriginalPrompt": True}}))
 
 
 if __name__ == "__main__":
