@@ -16,9 +16,12 @@ let kVK_ANSI_K: Int64 = 40
 
 // Ask macOS for Accessibility permission (shows the system prompt once).
 let promptKey = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+// A running process keeps seeing "not trusted" even after the user grants it,
+// so exit and let launchd (KeepAlive) start a fresh process that picks it up.
 if !AXIsProcessTrustedWithOptions([promptKey: true] as CFDictionary) {
     FileHandle.standardError.write("CmdKForTmux: waiting for Accessibility permission…\n".data(using: .utf8)!)
-    while !AXIsProcessTrusted() { sleep(2) }
+    sleep(10)
+    exit(1)
 }
 
 var tap: CFMachPort?

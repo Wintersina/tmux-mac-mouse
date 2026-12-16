@@ -29,7 +29,7 @@ Terminal.app keeps Cmd+K for itself and clears the whole window, so tmux never s
 ./keyremap/install.sh uninstall  # remove
 ```
 
-macOS asks once for Accessibility permission (System Settings > Privacy & Security > Accessibility). The helper doesn't touch any other app or key. Note that outside tmux, Cmd+K in Terminal.app then does nothing.
+macOS asks once for Accessibility permission (System Settings > Privacy & Security > Accessibility). The helper retries every ~10 seconds until it's granted. Rebuilding it means granting it again. The helper doesn't touch any other app or key. Note that outside tmux, Cmd+K in Terminal.app then does nothing.
 
 ## Requirements
 
