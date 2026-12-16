@@ -31,6 +31,31 @@ Terminal.app keeps Cmd+K for itself and clears the whole window, so tmux never s
 
 macOS asks once for Accessibility permission (System Settings > Privacy & Security > Accessibility). The helper retries every ~10 seconds until it's granted. Rebuilding it means granting it again. The helper doesn't touch any other app or key. Note that outside tmux, Cmd+K in Terminal.app then does nothing.
 
+### Optional: run `ls`, `pwd`, `git status` in Claude Code without spending tokens
+
+`claude/local-cmd.py` is a Claude Code `UserPromptSubmit` hook. When a whole prompt is a simple read-only command, the hook runs it locally in the session's folder and shows you the output. It then blocks the prompt, so nothing goes to the model.
+
+It handles `ls`/`ll`/`la`, `pwd`, `cat`/`head`/`tail`/`wc`, `du`/`df`/`tree`/`stat`/`file`, `grep`/`rg`, `find` (no `-exec`/`-delete`), `which`, `date`/`whoami`/`uname`/`ps`, and read-only `git` (`status`, `log`, `diff`, `show`, `branch`, …). Pipes between those work.
+
+Everything else goes to Claude as normal: sentences (`ls the files and explain them`), unknown commands, writes, and `;`, `&&`, `>`, `$(…)`. An argument must be a flag or a real path, so English words don't trigger it. **Start a prompt with a space** to always send it to Claude.
+
+Install:
+
+```sh
+mkdir -p ~/.claude/hooks
+ln -sf "$PWD/claude/local-cmd.py" ~/.claude/hooks/local-cmd.py
+```
+
+Then add this to `~/.claude/settings.json`, merging it with any `hooks` you already have:
+
+```json
+"hooks": {
+  "UserPromptSubmit": [
+    { "hooks": [ { "type": "command", "command": "python3 -I ~/.claude/hooks/local-cmd.py", "timeout": 20 } ] }
+  ]
+}
+```
+
 ## Requirements
 
 - macOS (copy uses `pbcopy`)
