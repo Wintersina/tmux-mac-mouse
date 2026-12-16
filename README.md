@@ -20,9 +20,21 @@ cd tmux-mac-mouse
 
 `install.sh` symlinks `~/.tmux.conf` and two helper scripts in `~/.tmux/` to this repo. It backs up any existing files first, and reloads tmux if you run it inside tmux. To uninstall, delete the symlinks and restore the `.bak-*` files.
 
+### Optional: make Cmd+K clear just the current pane
+
+Terminal.app keeps Cmd+K for itself and clears the whole window, so tmux never sees the key. `keyremap/` holds a small Swift helper, with no third-party apps. While Terminal.app is the front app, it turns plain Cmd+K into Option+K, which tmux uses to clear only the current pane.
+
+```sh
+./keyremap/install.sh            # build, install, start at login
+./keyremap/install.sh uninstall  # remove
+```
+
+macOS asks once for Accessibility permission (System Settings > Privacy & Security > Accessibility). The helper doesn't touch any other app or key. Note that outside tmux, Cmd+K in Terminal.app then does nothing.
+
 ## Requirements
 
 - macOS (copy uses `pbcopy`)
+- For `keyremap/`: Xcode or the Command Line Tools (`swiftc`)
 - tmux with clickable `range=control|N` styles. Developed and tested on tmux **3.8a**.
 
 ## Tips
