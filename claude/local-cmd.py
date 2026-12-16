@@ -109,6 +109,18 @@ def main():
     lines = out.splitlines()
     if len(lines) > MAX_LINES:
         out = "\n".join(lines[:MAX_LINES]) + f"\n… {len(lines) - MAX_LINES} more lines"
+    # Claude Code puts a blocked prompt back in the input box and offers no
+    # setting to stop that. Inside tmux, press Ctrl+U in this pane the moment
+    # this hook exits, to clear the box. No fixed delay: a helper watches for
+    # this process to end (set LOCAL_CMD_NO_CLEAR=1 to turn this off).
+    pane = os.environ.get("TMUX_PANE")
+    if pane and not os.environ.get("LOCAL_CMD_NO_CLEAR"):
+        subprocess.Popen(["/bin/sh", "-c",
+                          'while kill -0 "$1" 2>/dev/null; do sleep 0.01; done; tmux send-keys -t "$0" C-u',
+                          pane, str(os.getpid())],
+                         start_new_session=True, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
     # Just the output. suppressOriginalPrompt drops the "Original prompt:" trailer.
     print(json.dumps({"decision": "block",
                       "reason": out or "(no output)",

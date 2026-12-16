@@ -39,6 +39,8 @@ It handles `ls`/`ll`/`la`, `pwd`, `cat`/`head`/`tail`/`wc`, `du`/`df`/`tree`/`st
 
 Everything else goes to Claude as normal: sentences (`ls the files and explain them`), unknown commands, writes, and `;`, `&&`, `>`, `$(…)`. An argument must be a flag, a number, or a path that really exists (globs must match), and prompts ending in `?` are treated as questions, so English words don't trigger it. **Start a prompt with a space** to always send it to Claude.
 
+`cd` is deliberately left out. Each hook command is its own process, so a `cd` couldn't stick, and Claude wouldn't know you moved. Use Claude Code's built-in `!cd <dir>`, which really moves the session for you and Claude.
+
 Install:
 
 ```sh
