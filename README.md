@@ -6,8 +6,9 @@ Mouse-first tmux for macOS Terminal.app. Keep `mouse on` (click to switch panes,
 - **Title bar on every pane.** It shows `0 ▸ program`; the active pane's bar is bright blue, the others grey.
 - **Click ✕ to close a pane.** You're asked y/n first.
 - **Click the label to rename a pane.** Submit an empty name to go back to the program name. Programs can't overwrite the name.
-- **Right-click a title bar for a menu:** split right, split below (both in the same folder), rename, zoom, swap, close.
+- **Right-click a title bar for a menu:** split right, split below (both in the same folder), rename, zoom, swap, clear, close.
 - **Drag any border or title bar to resize.**
+- **Option+K clears just the current pane** (its screen and scrollback). It's also in the right-click menu as *Clear Pane*.
 
 ## Install
 
@@ -27,6 +28,7 @@ cd tmux-mac-mouse
 ## Tips
 
 - **Hold Fn while dragging** to make Terminal.app do the selecting instead of tmux. This is handy for selecting across panes.
+- **Cmd+K is Terminal.app's own shortcut** and clears the whole window; tmux never sees it, so use **Option+K** instead. This needs Terminal > Settings > Profiles > Keyboard > *Use Option as Meta key*. The `prefix k` binding works without it.
 - **Cmd+R** in Terminal.app turns mouse reporting off and on.
 - A terminal can't use a different font size for one line, so the title bars rely on bold, colour and padding instead. Press **Cmd +** to zoom everything.
 
