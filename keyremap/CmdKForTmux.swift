@@ -85,10 +85,28 @@ func tmuxPaneInFrontTab() -> String? {
 var pinchTotal: CGFloat = 0
 var pinchFired = false
 var pinchPane: String?
+var pinchLooked = false   // looked up pinchPane for the current gesture
+var lastPinchEvent = Date.distantPast
+
+// Pinches reach an event tap as generic gesture events (type 29) or as
+// magnify events (type 30); NSEvent turns either into .magnify.
+let gestureTypes: Set<UInt32> = [29, UInt32(NSEvent.EventType.magnify.rawValue)]
 
 func handlePinch(_ event: CGEvent) {
-    guard let ns = NSEvent(cgEvent: event), ns.type == .magnify else { return }
-    if ns.phase.contains(.began) { pinchTotal = 0; pinchFired = false; pinchPane = tmuxPaneInFrontTab() }
+    guard let ns = NSEvent(cgEvent: event) else { return }
+    guard ns.type == .magnify else { return }
+    if ns.phase.contains(.ended) || ns.phase.contains(.cancelled) {
+        pinchTotal = 0; pinchFired = false; pinchLooked = false
+        return
+    }
+    // First event of a gesture (or after a gap, in case its end was missed):
+    // find the tmux pane in front (nil: not tmux).
+    if Date().timeIntervalSince(lastPinchEvent) > 0.5 { pinchLooked = false }
+    lastPinchEvent = Date()
+    if !pinchLooked {
+        pinchLooked = true; pinchTotal = 0; pinchFired = false
+        pinchPane = tmuxPaneInFrontTab()
+    }
     guard let pane = pinchPane else { return }
     pinchTotal += ns.magnification
     if !pinchFired && abs(pinchTotal) >= pinchThreshold {
@@ -100,7 +118,6 @@ func handlePinch(_ event: CGEvent) {
             tmux(["if", "-F", "-t", pane, "#{window_zoomed_flag}", zoom, ""])
         }
     }
-    if ns.phase.contains(.ended) || ns.phase.contains(.cancelled) { pinchTotal = 0 }
 }
 
 var tap: CFMachPort?
@@ -116,7 +133,7 @@ func handle(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent, refcon: U
     }
     guard terminalIsFront() else { return Unmanaged.passUnretained(event) }
 
-    if type.rawValue == NSEvent.EventType.magnify.rawValue {
+    if gestureTypes.contains(type.rawValue) {
         handlePinch(event)
         return Unmanaged.passUnretained(event)
     }
@@ -142,7 +159,7 @@ func handle(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent, refcon: U
 }
 
 let mask: UInt64 = (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
-                 | (1 << UInt64(NSEvent.EventType.magnify.rawValue))
+                 | (1 << 29) | (1 << UInt64(NSEvent.EventType.magnify.rawValue))
 guard let created = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
                                       options: .defaultTap, eventsOfInterest: CGEventMask(mask),
                                       callback: handle, userInfo: nil) else {
