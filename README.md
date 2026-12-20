@@ -20,7 +20,7 @@ cd tmux-mac-mouse
 ./install.sh
 ```
 
-`install.sh` symlinks `~/.tmux.conf` and two helper scripts in `~/.tmux/` to this repo. It backs up any existing files first, and reloads tmux if you run it inside tmux. To uninstall, delete the symlinks and restore the `.bak-*` files.
+`install.sh` symlinks `~/.tmux.conf` and three helper scripts in `~/.tmux/` to this repo. It backs up any existing files first, and reloads tmux if you run it inside tmux. To uninstall, delete the symlinks and restore the `.bak-*` files.
 
 ### Optional: Cmd+K clears just the current pane, pinch to zoom a pane
 
@@ -75,7 +75,8 @@ Then add this to `~/.claude/settings.json`, merging it with any `hooks` you alre
 
 ## How it works (and the gotchas it works around)
 
-- **Terminal.app has no OSC 52 support,** so the config sets `copy-command 'pbcopy'` and turns `set-clipboard` off.
+- **Terminal.app has no OSC 52 support,** so the config pipes copies to `pbcopy` (through `scripts/copy.sh`) and turns `set-clipboard` off.
+- **Stray clicks used to wipe the clipboard.** Clicking back into Terminal with a tiny drag "copied" an empty selection over what you copied in another app. `copy.sh` skips empty and whitespace-only selections.
 - **Cmd+C/Cmd+V never reach tmux.** With the mouse on, tmux owns drag-selection, so the copy happens when you let go of the mouse.
 - **The `-no-cancel` copy commands copy nothing** (`copy-pipe-no-cancel`, `copy-selection-no-cancel`) in tmux 3.8a, so every binding uses `copy-pipe-and-cancel`.
 - **Mouse copies must leave copy mode.** A pane still in copy mode swallows pasted text as copy-mode keys.
