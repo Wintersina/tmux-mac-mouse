@@ -10,6 +10,8 @@ Mouse-first tmux for macOS Terminal.app. Keep `mouse on` (click to switch panes,
 - **Drag any border or title bar to resize.**
 - **Option+K clears just the current pane** (its screen and scrollback). It's also in the right-click menu as *Clear Pane*.
 
+**Outside tmux, nothing changes.** Every feature here only acts inside tmux. In a Terminal.app tab that isn't running tmux, keys, clicks and gestures do exactly what Terminal normally does. New features have to keep it that way.
+
 ## Install
 
 ```sh
@@ -20,16 +22,16 @@ cd tmux-mac-mouse
 
 `install.sh` symlinks `~/.tmux.conf` and two helper scripts in `~/.tmux/` to this repo. It backs up any existing files first, and reloads tmux if you run it inside tmux. To uninstall, delete the symlinks and restore the `.bak-*` files.
 
-### Optional: make Cmd+K clear just the current pane
+### Optional: Cmd+K clears just the current pane, pinch to zoom a pane
 
-Terminal.app keeps Cmd+K for itself and clears the whole window, so tmux never sees the key. `keyremap/` holds a small Swift helper, with no third-party apps. While Terminal.app is the front app, it turns plain Cmd+K into Option+K, which tmux uses to clear only the current pane.
+Terminal.app keeps Cmd+K for itself and clears the whole window, so tmux never sees the key. `keyremap/` holds a small Swift helper, with no third-party apps. When the front Terminal.app tab is running tmux, it turns plain Cmd+K into Option+K, which tmux uses to clear only the current pane. It also watches trackpad pinches there: **pinch out** zooms the current pane to fill the window, and **pinch in** brings back the grid of panes. In any other tab, Cmd+K and pinches are left alone, so Cmd+K clears the window as Terminal normally does. To tell the tabs apart, the helper asks Terminal for the front tab's tty and checks whether a tmux client is attached to it. If macOS quietly switches its event hook off (after sleep, for example), a 5-second check switches it back on.
 
 ```sh
 ./keyremap/install.sh            # build, install, start at login
 ./keyremap/install.sh uninstall  # remove
 ```
 
-macOS asks once for Accessibility permission (System Settings > Privacy & Security > Accessibility). The helper retries every ~10 seconds until it's granted. Rebuilding it means granting it again. The helper doesn't touch any other app or key. Note that outside tmux, Cmd+K in Terminal.app then does nothing.
+macOS asks for two permissions. **Accessibility** (System Settings > Privacy & Security > Accessibility) lets it see keys; the helper retries every ~10 seconds until it's granted, and rebuilding it means granting it again. **Automation > Terminal** is asked for the first time you press Cmd+K in Terminal; it lets the helper ask which tab is in front. Until that is allowed, the helper leaves every key alone. The helper doesn't touch any other app or key.
 
 ### Optional: run `ls`, `pwd`, `git status` in Claude Code without spending tokens
 

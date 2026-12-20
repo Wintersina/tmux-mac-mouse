@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.tmux-mac-mouse.cmdk</string>
+  <key>CFBundleName</key><string>CmdKForTmux</string>
+  <key>NSAppleEventsUsageDescription</key><string>CmdKForTmux asks Terminal which tab is in front, so it only changes Cmd+K and pinches in tabs running tmux.</string>
+</dict></plist>
