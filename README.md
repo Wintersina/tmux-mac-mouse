@@ -2,7 +2,7 @@
 
 Mouse-first tmux for macOS Terminal.app. Keep `mouse on` (click to switch panes, scroll, drag borders) **and** get the things you expect from a normal Mac terminal:
 
-- **Copy and paste with Cmd+V.** Drag over text and let go: it's on the Mac clipboard. Double-click copies a word, triple-click a line.
+- **Copy and paste with Cmd+V.** Drag over text and let go: it's on the Mac clipboard. Double-click copies a word (a whole path or URL counts as one word, like in Terminal.app), triple-click a line.
 - **Title bar on every pane.** It shows `0 ▸ program`; the active pane's bar is bright blue, the others grey.
 - **Click ✕ to close a pane.** You're asked y/n first.
 - **Click the label to rename a pane.** Submit an empty name to go back to the program name. Programs can't overwrite the name.
